@@ -1,0 +1,71 @@
+name: Resilience & Chaos Quality Gate
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *' # Nightly at 2 AM UTC
+
+jobs:
+  resilience-validation:
+    name: Controlled Fault Injection & MTTR Measurement
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Bootstrap Python environment
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install -r requirements.txt
+          mkdir -p framework/python/grpc/grpc/health/v1
+          python -m grpc_tools.protoc \
+            -I contracts/protobuf \
+            -I contracts/protobuf/grpc/health/v1 \
+            --python_out=framework/python/grpc \
+            --grpc_python_out=framework/python/grpc \
+            contracts/protobuf/demo.proto \
+            contracts/protobuf/grpc/health/v1/health.proto
+          touch framework/python/grpc/__init__.py
+          touch framework/python/grpc/grpc/__init__.py
+          touch framework/python/grpc/grpc/health/__init__.py
+          touch framework/python/grpc/grpc/health/v1/__init__.py
+
+      - name: Create Kind Cluster & Deploy Online Boutique
+        run: |
+          kind create cluster --name online-boutique-qe --config infrastructure/kind/kind-config.yaml --wait 90s
+          kubectl apply -f infrastructure/kubernetes/all-services.yaml
+          for dep in redis-cart cartservice currencyservice productcatalogservice paymentservice shippingservice emailservice checkoutservice recommendationservice adservice frontend; do
+            kubectl rollout status deployment/$dep --timeout=300s
+          done
+
+      - name: Setup Port-Forwards
+        run: |
+          nohup kubectl port-forward svc/frontend 8080:80 > /dev/null 2>&1 &
+          nohup kubectl port-forward svc/cartservice 7070:7070 > /dev/null 2>&1 &
+          nohup kubectl port-forward svc/checkoutservice 5050:5050 > /dev/null 2>&1 &
+          nohup kubectl port-forward svc/productcatalogservice 3550:3550 > /dev/null 2>&1 &
+          nohup kubectl port-forward svc/paymentservice 50051:50051 > /dev/null 2>&1 &
+          sleep 3
+
+      - name: Run Layer 4 Resilience Suite
+        run: |
+          source .venv/bin/activate
+          pytest tests/python/resilience -m "resilience" -s -v --html=reports/html/resilience_report.html --self-contained-html
+
+      - name: Collect Diagnostics on Failure
+        if: failure()
+        run: |
+          ./scripts/collect-diagnostics.sh
+
+      - name: Upload Chaos Telemetry & Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-telemetry
+          path: reports/

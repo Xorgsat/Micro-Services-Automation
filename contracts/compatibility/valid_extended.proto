@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package hipstershop;
+
+service CartService {
+    rpc AddItem(AddItemRequest) returns (Empty) {}
+    rpc GetCart(GetCartRequest) returns (Cart) {}
+    rpc EmptyCart(EmptyCartRequest) returns (Empty) {}
+    // Added backwards-compatible method
+    rpc GetCartItemCount(GetCartRequest) returns (CartItemCountResponse) {}
+}
+
+message CartItem {
+    string product_id = 1;
+    int32  quantity = 2;
+    // Added backwards-compatible optional field
+    string item_notes = 3;
+}
+
+message AddItemRequest {
+    string user_id = 1;
+    CartItem item = 2;
+}
+
+message EmptyCartRequest {
+    string user_id = 1;
+}
+
+message GetCartRequest {
+    string user_id = 1;
+}
+
+message Cart {
+    string user_id = 1;
+    repeated CartItem items = 2;
+}
+
+message CartItemCountResponse {
+    int32 count = 1;
+}
+
+message Empty {}

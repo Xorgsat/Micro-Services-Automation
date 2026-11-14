@@ -1,0 +1,11 @@
+flowchart LR
+    A["1. Health Pre-Check<br/>(Verify Cluster & Pod Baseline)"] --> B["2. Inject Controlled Fault<br/>(Scale to 0 / Pod Delete / Blackhole)"]
+    B --> C["3. Drive Test Traffic<br/>(gRPC RPC / HTTP Checkout)"]
+    C --> D["4. Assert Fault Behavior<br/>(Graceful Fallback vs Expected Error)"]
+    D --> E["5. Capture Telemetry<br/>(Logs, Trace ID, Pod Events)"]
+    E --> F["6. Remove Fault<br/>(Scale to 1 / Restore Network)"]
+    F --> G["7. Validate Recovery<br/>(Wait for SERVING, Measure MTTR)"]
+    G --> H["8. State Cleanup<br/>(Purge Test Carts, Verify Zero Drift)"]
+
+    classDef step fill:#e1f5fe,stroke:#0288d1,stroke-width:2px;
+    class A,B,C,D,E,F,G,H step;

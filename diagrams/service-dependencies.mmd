@@ -1,0 +1,38 @@
+graph TD
+    User["Web Browser / Playwright E2E"] -->|HTTP:80| Frontend["frontend (Go)"]
+
+    subgraph Core Microservices
+        Frontend -->|gRPC:3550| Catalog["productcatalogservice (Go)"]
+        Frontend -->|gRPC:7000| Currency["currencyservice (Node.js)"]
+        Frontend -->|gRPC:7070| Cart["cartservice (C# .NET)"]
+        Frontend -->|gRPC:8080| Recs["recommendationservice (Python)"]
+        Frontend -->|gRPC:50051| Shipping["shippingservice (Go)"]
+        Frontend -->|gRPC:5050| Checkout["checkoutservice (Go)"]
+        Frontend -->|gRPC:9555| Ad["adservice (Java)"]
+
+        Recs -->|gRPC:3550| Catalog
+
+        Checkout -->|gRPC:7070| Cart
+        Checkout -->|gRPC:3550| Catalog
+        Checkout -->|gRPC:7000| Currency
+        Checkout -->|gRPC:50051| Shipping
+        Checkout -->|gRPC:50051| Payment["paymentservice (Node.js)"]
+        Checkout -->|gRPC:5000| Email["emailservice (Python)"]
+    end
+
+    subgraph State Store
+        Cart -->|TCP:6379| Redis[("redis-cart (Redis)")]
+    end
+
+    subgraph Observability
+        Frontend -.->|OTLP gRPC:4317| OTelCollector["otel-collector"]
+        Checkout -.->|OTLP gRPC:4317| OTelCollector
+    end
+
+    classDef critical fill:#f9d5e5,stroke:#333,stroke-width:1px;
+    classDef noncritical fill:#eeeeee,stroke:#999,stroke-dasharray: 5 5;
+    classDef storage fill:#dcedc1,stroke:#333,stroke-width:2px;
+
+    class Frontend,Catalog,Currency,Cart,Shipping,Checkout,Payment critical;
+    class Recs,Ad,Email noncritical;
+    class Redis storage;

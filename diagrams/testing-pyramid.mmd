@@ -1,0 +1,22 @@
+flowchart TD
+    subgraph Testing Strategy [5-Layer Distributed Quality Engineering Pyramid]
+        L5["<b>Layer 5: End-to-End Validation</b><br/>Playwright (TypeScript)<br/>Critical Customer Journeys + UI/API Cross-Layer State Consistency"]
+        L4["<b>Layer 4: Resilience & Fault Injection</b><br/>Python + Kubernetes API<br/>Pod Disruptions, Dependency Outages, Timeouts, Latency, Recovery Verification"]
+        L3["<b>Layer 3: Multi-Service Integration</b><br/>Python gRPC & HTTP<br/>Live Inter-Service Transactions: Checkout Orchestration, Cart Persistence, Downstream Cascades"]
+        L2["<b>Layer 2: Contract & Interface Compatibility</b><br/>buf & Protobuf Compatibility Rules<br/>Breaking Change Detection, Field Deletion, Wire Incompatibility, Schema Evolution"]
+        L1["<b>Layer 1: Direct Service-Level Testing</b><br/>pytest + Generated gRPC Clients<br/>Individual RPC Method Validation, Business Rule Verification, Boundary & Edge Cases"]
+    end
+
+    L5 --- L4 --- L3 --- L2 --- L1
+
+    classDef l5 fill:#ff9999,stroke:#333,stroke-width:1px;
+    classDef l4 fill:#ffcc99,stroke:#333,stroke-width:1px;
+    classDef l3 fill:#ffff99,stroke:#333,stroke-width:1px;
+    classDef l2 fill:#ccff99,stroke:#333,stroke-width:1px;
+    classDef l1 fill:#99ff99,stroke:#333,stroke-width:1px;
+
+    class L5 l5;
+    class L4 l4;
+    class L3 l3;
+    class L2 l2;
+    class L1 l1;

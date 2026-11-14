@@ -1,0 +1,73 @@
+sequenceDiagram
+    autonumber
+    actor Customer as Customer / Browser
+    participant FE as frontend (Go)
+    participant CO as checkoutservice (Go)
+    participant CS as cartservice (C#)
+    participant PC as productcatalogservice (Go)
+    participant CR as currencyservice (Node.js)
+    participant PM as paymentservice (Node.js)
+    participant SH as shippingservice (Go)
+    participant EM as emailservice (Python)
+    participant RD as redis-cart (Redis)
+
+    Customer->>FE: POST /cart/checkout (address, cc, email)
+    FE->>CO: PlaceOrder(user_id, currency, address, cc, email)
+    activate CO
+
+    Note over CO,CS: Step 1: Fetch Cart
+    CO->>CS: GetCart(user_id)
+    CS->>RD: GET user_id
+    RD-->>CS: cart_bytes
+    CS-->>CO: Cart{items: [...]}
+
+    Note over CO,PC: Step 2: Prepare Items & Convert Currency
+    loop For each item in cart
+        CO->>PC: GetProduct(product_id)
+        PC-->>CO: Product(price_usd)
+        CO->>CR: Convert(price_usd, user_currency)
+        CR-->>CO: localized_item_price
+    end
+
+    Note over CO,SH: Step 3: Quote Shipping & Convert Currency
+    CO->>SH: GetQuote(address, items)
+    SH-->>CO: quote_usd
+    CO->>CR: Convert(quote_usd, user_currency)
+    CR-->>CO: localized_shipping_cost
+
+    Note over CO: Calculate Total = Sum(items) + Shipping
+
+    Note over CO,PM: Step 4: Charge Credit Card
+    CO->>PM: Charge(total, credit_card)
+    PM-->>CO: ChargeResponse(tx_id)
+    Note over CO: Payment Charged! Point of No Return.
+
+    Note over CO,SH: Step 5: Ship Order
+    CO->>SH: ShipOrder(address, items)
+    alt Shipping Service Available
+        SH-->>CO: ShipOrderResponse(tracking_id)
+    else Shipping Service Failure
+        SH-->>CO: Error: Unavailable
+        Note over CO: Critical defect: Card is charged, no refund issued!
+        CO-->>FE: Error (codes.Unavailable)
+        FE-->>Customer: HTTP 500 Order Failed
+    end
+
+    Note over CO,CS: Step 6: Empty Cart (Failure Ignored)
+    CO->>CS: EmptyCart(user_id)
+    CS->>RD: SET user_id empty_cart
+    CS-->>CO: Empty
+    Note over CO: If EmptyCart fails, error is suppressed (_ =)
+
+    Note over CO,EM: Step 7: Send Email (Failure Graceful)
+    CO->>EM: SendOrderConfirmation(email, order)
+    alt Email Succeeds
+        EM-->>CO: Empty
+    else Email Fails
+        EM-->>CO: Error
+        Note over CO: Error logged as warning, does NOT fail order
+    end
+
+    CO-->>FE: PlaceOrderResponse(OrderResult)
+    deactivate CO
+    FE-->>Customer: HTTP 200 Order Confirmation View

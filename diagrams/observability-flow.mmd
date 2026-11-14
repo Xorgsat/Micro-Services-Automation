@@ -1,0 +1,20 @@
+flowchart TD
+    subgraph Test Execution
+        Runner["pytest / Playwright Runner"] -->|Injects Header: X-Test-Execution-ID| Request["Outgoing gRPC / HTTP Call"]
+    end
+
+    subgraph Service Mesh / Microservices
+        Request --> FE["frontend"]
+        FE -->|Propagates W3C Trace Context| CO["checkoutservice"]
+        CO -->|Propagates Trace Context| PM["paymentservice"]
+        CO -->|Propagates Trace Context| SH["shippingservice"]
+        CO -->|Propagates Trace Context| CS["cartservice"]
+    end
+
+    subgraph Diagnostics Collection on Failure
+        Runner -.->|On Assertion Failure| Collector["Diagnostics Collector"]
+        Collector -->|Query Pod Events & Logs| K8s["Kubernetes API (kubectl)"]
+        Collector -->|Fetch Spans by TraceID| Jaeger["OTel Collector / Tracing API"]
+        Collector -->|Take Screenshot & Trace| PW["Playwright Artifacts"]
+        Collector --> Report["Unified Diagnostic Failure Report"]
+    end

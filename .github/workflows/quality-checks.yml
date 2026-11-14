@@ -1,0 +1,61 @@
+name: Quality Checks & Fast Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-unit:
+    name: Fast Validation (Unit & Contracts)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Python dependencies & Compile Protos
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install -r requirements.txt
+          mkdir -p framework/python/grpc/grpc/health/v1
+          python -m grpc_tools.protoc \
+            -I contracts/protobuf \
+            -I contracts/protobuf/grpc/health/v1 \
+            --python_out=framework/python/grpc \
+            --grpc_python_out=framework/python/grpc \
+            contracts/protobuf/demo.proto \
+            contracts/protobuf/grpc/health/v1/health.proto
+          touch framework/python/grpc/__init__.py
+          touch framework/python/grpc/grpc/__init__.py
+          touch framework/python/grpc/grpc/health/__init__.py
+          touch framework/python/grpc/grpc/health/v1/__init__.py
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run TypeScript Type Check
+        run: npx tsc --noEmit
+
+      - name: Run Framework Unit Tests
+        run: |
+          source .venv/bin/activate
+          pytest tests/python/unit
+
+      - name: Run Protobuf Contract Tests
+        run: |
+          source .venv/bin/activate
+          pytest tests/python/contract
