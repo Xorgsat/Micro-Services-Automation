@@ -99,7 +99,8 @@ class OnlineBoutiqueGrpcClient:
         return self.currency_stub.GetSupportedCurrencies(demo_pb2.Empty(), timeout=self.timeout)
 
     def convert_currency(self, from_money: demo_pb2.Money, to_code: str) -> demo_pb2.Money:
-        req = demo_pb2.CurrencyConversionRequest(from_=from_money, to_code=to_code)
+        req = demo_pb2.CurrencyConversionRequest(to_code=to_code)
+        getattr(req, "from").CopyFrom(from_money)
         return self.currency_stub.Convert(req, timeout=self.timeout)
 
     # PaymentService wrappers

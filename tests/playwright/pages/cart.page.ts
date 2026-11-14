@@ -49,7 +49,7 @@ export class CartPage {
 
   async emptyCart() {
     await this.emptyCartButton.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForLoadState('domcontentloaded');
   }
 
   async fillShippingDetails(details: ShippingDetails) {
@@ -70,6 +70,6 @@ export class CartPage {
 
   async placeOrder() {
     await this.placeOrderButton.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForLoadState('domcontentloaded');
   }
 }

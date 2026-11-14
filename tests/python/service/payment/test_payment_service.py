@@ -34,7 +34,8 @@ class TestPaymentService:
 
         with pytest.raises(grpc.RpcError) as exc_info:
             payment_client.charge(amount=amount, card=card)
-        assert exc_info.value.code() in [grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
+        # Node.js paymentservice throws Error with this.code=400, mapped by gRPC to UNKNOWN
+        assert exc_info.value.code() in [grpc.StatusCode.UNKNOWN, grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
 
     def test_charge_with_expired_card_fails(self, payment_client: OnlineBoutiqueGrpcClient):
         """Paymentservice rejects cards with expiration dates in the past."""
@@ -43,7 +44,7 @@ class TestPaymentService:
 
         with pytest.raises(grpc.RpcError) as exc_info:
             payment_client.charge(amount=amount, card=card)
-        assert exc_info.value.code() in [grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
+        assert exc_info.value.code() in [grpc.StatusCode.UNKNOWN, grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
 
     def test_charge_with_invalid_card_number_fails(self, payment_client: OnlineBoutiqueGrpcClient):
         amount = demo_pb2.Money(currency_code="USD", units=30, nanos=0)
@@ -51,4 +52,4 @@ class TestPaymentService:
 
         with pytest.raises(grpc.RpcError) as exc_info:
             payment_client.charge(amount=amount, card=card)
-        assert exc_info.value.code() in [grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
+        assert exc_info.value.code() in [grpc.StatusCode.UNKNOWN, grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]

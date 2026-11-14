@@ -8,7 +8,7 @@ class ServiceEndpoints(BaseModel):
     catalog_grpc: str = Field(default="127.0.0.1:3550")
     currency_grpc: str = Field(default="127.0.0.1:7000")
     payment_grpc: str = Field(default="127.0.0.1:50051")
-    shipping_grpc: str = Field(default="127.0.0.1:50051")
+    shipping_grpc: str = Field(default="127.0.0.1:50052")
     email_grpc: str = Field(default="127.0.0.1:5000")
     ad_grpc: str = Field(default="127.0.0.1:9555")
 
@@ -33,7 +33,7 @@ class TestConfig(BaseModel):
                 catalog_grpc=os.getenv("QE_CATALOG_GRPC", "127.0.0.1:3550"),
                 currency_grpc=os.getenv("QE_CURRENCY_GRPC", "127.0.0.1:7000"),
                 payment_grpc=os.getenv("QE_PAYMENT_GRPC", "127.0.0.1:50051"),
-                shipping_grpc=os.getenv("QE_SHIPPING_GRPC", "127.0.0.1:50051"),
+                shipping_grpc=os.getenv("QE_SHIPPING_GRPC", "127.0.0.1:50052"),
                 email_grpc=os.getenv("QE_EMAIL_GRPC", "127.0.0.1:5000"),
                 ad_grpc=os.getenv("QE_AD_GRPC", "127.0.0.1:9555"),
             )

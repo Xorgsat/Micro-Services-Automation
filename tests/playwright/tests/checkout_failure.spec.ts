@@ -13,18 +13,28 @@ test.describe('E2E Layer 5: Checkout Payment Failure', () => {
     await home.selectProduct('OLJCESPC7Z');
     await product.addToCart();
 
-    // Fill with expired/invalid card
+    // Fill shipping details
+    await cart.fillShippingDetails({
+      email: 'failed-buyer@example.com',
+      streetAddress: '123 Failure St',
+      zipCode: '10001',
+      city: 'New York',
+      state: 'NY',
+      country: 'United States',
+    });
+
+    // Fill with card rejected by paymentservice
     await cart.fillPaymentDetails({
-      cardNumber: '4111111111111111',
+      cardNumber: '1234567812345670',
       expirationMonth: '1',
-      expirationYear: '2020', // Expired
+      expirationYear: '2027',
       cvv: '123',
     });
 
     await cart.placeOrder();
 
-    // Verify error page or message rendered, NOT false confirmation
+    // Verify error page rendered, NOT false confirmation
     await expect(page.locator('text=Your order is complete!')).not.toBeVisible();
-    await expect(page.locator('text=failed to complete the order|error|failed to charge card|500')).toBeVisible();
+    await expect(page.locator('text=failed to complete the order')).toBeVisible();
   });
 });

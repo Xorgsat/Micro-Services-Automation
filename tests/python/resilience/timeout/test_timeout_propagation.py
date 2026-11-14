@@ -9,8 +9,8 @@ class TestTimeoutPropagation:
     """Evaluates timeout behavior, deadline propagation, and resource cleanup."""
 
     def test_client_side_timeout_aborts_slow_call(self):
-        """A client with a 10ms timeout should abort promptly without hanging."""
-        client = OnlineBoutiqueGrpcClient(target=settings.endpoints.catalog_grpc, timeout=0.005)
+        """A client with an ultra-short (100us) timeout should abort with DEADLINE_EXCEEDED."""
+        client = OnlineBoutiqueGrpcClient(target=settings.endpoints.catalog_grpc, timeout=0.0001)
         
         start = time.time()
         with pytest.raises(grpc.RpcError) as exc_info:

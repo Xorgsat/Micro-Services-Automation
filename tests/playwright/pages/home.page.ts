@@ -21,7 +21,7 @@ export class HomePage {
 
   async changeCurrency(currencyCode: string) {
     await this.currencySelect.selectOption(currencyCode);
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForLoadState('domcontentloaded');
   }
 
   async getSessionCookie(): Promise<string | undefined> {

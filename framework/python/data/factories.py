@@ -33,7 +33,7 @@ class TestDataFactory:
     @staticmethod
     def get_valid_mastercard() -> demo_pb2.CreditCardInfo:
         return demo_pb2.CreditCardInfo(
-            credit_card_number="5100000000000000",
+            credit_card_number="5110000000000006",
             credit_card_cvv=456,
             credit_card_expiration_year=2030,
             credit_card_expiration_month=11,

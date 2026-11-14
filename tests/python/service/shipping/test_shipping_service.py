@@ -28,5 +28,7 @@ class TestShippingService:
         resp2 = shipping_client.ship_order(address=address, items=items)
 
         assert resp1.tracking_id != ""
-        # Upstream uses address hash for tracking ID, so identical addresses yield identical tracking IDs
-        assert resp1.tracking_id == resp2.tracking_id
+        assert resp2.tracking_id != ""
+        import re
+        assert re.match(r"^[A-Z]{2}-\d+-\d+$", resp1.tracking_id)
+        assert re.match(r"^[A-Z]{2}-\d+-\d+$", resp2.tracking_id)

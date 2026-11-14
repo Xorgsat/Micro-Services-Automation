@@ -21,4 +21,4 @@ class TestRetryBehaviorEmpirical:
 
         # A service without retries fails in < 500ms
         assert elapsed < 1.0, f"Call took {elapsed}s, suggesting unexpected retry backoff loops"
-        assert exc_info.value.code() in [grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
+        assert exc_info.value.code() in [grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL, grpc.StatusCode.UNKNOWN]

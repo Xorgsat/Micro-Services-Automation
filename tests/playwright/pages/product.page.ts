@@ -9,7 +9,7 @@ export class ProductPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.title = page.locator('h2');
+    this.title = page.locator('h2').first();
     this.price = page.locator('.product-price');
     this.quantitySelect = page.locator('select#quantity');
     this.addToCartButton = page.locator('button.cymbal-button-primary:has-text("Add To Cart")');
@@ -21,6 +21,6 @@ export class ProductPage {
 
   async addToCart() {
     await this.addToCartButton.click();
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForLoadState('domcontentloaded');
   }
 }

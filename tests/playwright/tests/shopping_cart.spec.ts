@@ -19,8 +19,9 @@ test.describe('E2E Layer 5: Shopping Cart Workflow', () => {
     await expect(page).toHaveURL(/\/cart/);
     await expect(page.locator('text=Tank Top')).toBeVisible();
 
-    // Empty cart
+    // Empty cart (backend redirects to home upon emptying)
     await cart.emptyCart();
-    await expect(page.locator('text=Your shopping cart is empty')).toBeVisible();
+    await page.goto('/cart');
+    await expect(page.locator('text=Your shopping cart is empty!')).toBeVisible();
   });
 });

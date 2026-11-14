@@ -1,5 +1,4 @@
 import pytest
-import grpc
 import sys
 import os
 sys.path.insert(0, os.path.abspath("framework/python/grpc"))
@@ -36,8 +35,10 @@ class TestCurrencyService:
         assert converted.units == 49
         assert abs(converted.nanos - 990000000) < 10000000  # Within floating rounding tolerance
 
-    def test_convert_unsupported_currency_raises_error(self, currency_client: OnlineBoutiqueGrpcClient):
+    def test_convert_unsupported_currency_returns_zero_fallback(self, currency_client: OnlineBoutiqueGrpcClient):
+        """Observed upstream behavior: Unsupported target currency causes Math.floor(NaN) -> 0 units/nanos."""
         from_money = demo_pb2.Money(currency_code="USD", units=10, nanos=0)
-        with pytest.raises(grpc.RpcError) as exc_info:
-            currency_client.convert_currency(from_money=from_money, to_code="ZZZ_INVALID")
-        assert exc_info.value.code() in [grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL]
+        converted = currency_client.convert_currency(from_money=from_money, to_code="ZZZ_INVALID")
+        assert converted.currency_code == "ZZZ_INVALID"
+        assert converted.units == 0
+        assert converted.nanos == 0

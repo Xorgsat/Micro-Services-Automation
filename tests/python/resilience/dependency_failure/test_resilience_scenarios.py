@@ -56,10 +56,14 @@ class TestDistributedResilience:
         cart_client.add_cart_item(user_id=user_id, product_id="OLJCESPC7Z", quantity=1)
 
         try:
-            # Inject fault: Scale paymentservice to 0
+            # Inject fault: Scale paymentservice to 0 and wait until pods terminate
             print(f"[-] Scaling {deployment} to 0 replicas...")
             assert k8s_manager.scale_deployment(deployment, replicas=0)
-            time.sleep(3)
+            for _ in range(30):
+                pods = k8s_manager.get_pods(label_selector=f"app={deployment}")
+                if len(pods) == 0:
+                    break
+                time.sleep(1)
 
             # Drive traffic: Checkout PlaceOrder
             req = TestDataFactory.get_standard_place_order_request(user_id=user_id)
